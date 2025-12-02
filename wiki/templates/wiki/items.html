@@ -1,0 +1,15 @@
+{% extends 'wiki/base.html' %}
+{% block content %}
+<h1>ПРЕДМЕТЫ</h1>
+<div class="row row-cols-2 row-cols-md-6 g-2">
+    {% for item in items %}
+    <div class="col" title="{{ item.name }} - {{ item.cost }}">
+        <div class="dota-card p-2 text-center h-100">
+            <img src="{{ item.image_url }}" class="img-fluid mb-2">
+            <div class="text-white small">{{ item.name }}</div>
+            <div class="text-warning small">{{ item.cost }} <img src="https://cdn.stratz.com/images/dota2/gold.png" width="12"></div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

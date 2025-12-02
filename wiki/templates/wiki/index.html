@@ -1,0 +1,22 @@
+{% extends 'wiki/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="text-center" style="margin-top: 100px;">
+    <h1 class="display-1 fw-bold text-uppercase" style="letter-spacing: 5px; text-shadow: 0 0 20px #ff4500;">
+        Dota 2 Wiki
+    </h1>
+    <p class="lead text-muted mb-5">
+        Добро пожаловать в самую полную базу знаний по Dota 2.
+    </p>
+
+    <div class="d-grid gap-3 d-sm-flex justify-content-sm-center">
+        <a href="{% url 'heroes' %}" class="btn btn-danger btn-lg px-4 gap-3">Смотреть Героев</a>
+        <a href="{% url 'items' %}" class="btn btn-outline-light btn-lg px-4">Предметы</a>
+    </div>
+
+    <div class="mt-5 text-muted">
+        <small>Data provided by STRATZ API</small>
+    </div>
+</div>
+{% endblock %}

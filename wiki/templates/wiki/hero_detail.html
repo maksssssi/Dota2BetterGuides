@@ -1,0 +1,237 @@
+{% extends 'wiki/base.html' %}
+
+{% block content %}
+<style>
+    /* ФОН И ВИДЕО */
+    .hero-video-container {
+        position: relative; width: 100%; height: 85vh; overflow: hidden;
+        mask-image: linear-gradient(to bottom, black 60%, transparent 100%);
+        -webkit-mask-image: linear-gradient(to bottom, black 60%, transparent 100%);
+        background: #000;
+    }
+    .hero-video {
+        width: 100%; height: 100%;
+        object-fit: cover;
+        /* Смещаем видео чуть ниже, чтобы видно было головы */
+        object-position: center 20%;
+        opacity: 0.7;
+    }
+    .hero-overlay-content { position: absolute; bottom: 15%; left: 0; width: 100%; z-index: 10; text-shadow: 0 4px 15px rgba(0,0,0,0.9); }
+
+    /* БЛОКИ ХАРАКТЕРИСТИК */
+    .stats-container { background: #101010; border-top: 2px solid #333; padding: 30px; margin-bottom: 40px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+    .stats-header { color: #999; font-size: 0.85rem; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 15px; text-align: left; }
+    .stat-row { display: flex; align-items: center; margin-bottom: 10px; color: #fff; font-size: 1rem; font-weight: 500; }
+    .stat-icon { width: 24px; margin-right: 12px; }
+
+    /* АТРИБУТЫ */
+    .attr-row { display: flex; align-items: center; font-weight: bold; font-size: 1.2rem; margin-bottom: 15px; padding: 5px 0; }
+    .gain-text { font-size: 0.7em; color: #666; margin-left: 8px; }
+
+    /* РОЛИ */
+    .roles-label { display: block; color: #666; font-size: 0.8rem; letter-spacing: 2px; margin-bottom: 10px; font-weight: bold; text-transform: uppercase; }
+    .roles-text { font-size: 1rem; color: #fff; font-weight: 500; line-height: 1.6; text-align: left; }
+
+    /* ДЕРЕВО ТАЛАНТОВ */
+    .talent-tree { background: #000; padding: 20px; border-radius: 5px; margin-top: 20px; border: 1px solid #222; }
+    .talent-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #1a1a1a; }
+    .talent-row:last-child { border-bottom: none; }
+    .talent-level-circle { width: 40px; height: 40px; border-radius: 50%; border: 2px solid #333; color: #e8d066; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 1.1rem; background: #111; flex-shrink: 0; margin: 0 20px; }
+    .talent-desc { flex: 1; font-size: 0.95rem; color: #ccc; }
+    .talent-left { text-align: right; }
+    .talent-right { text-align: left; }
+
+    /* АСПЕКТЫ И СПОСОБНОСТИ */
+    .facets-section { margin-bottom: 50px; }
+    .facets-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+    .facet-card { background: #18191b; border-radius: 4px; overflow: hidden; height: 100%; border: 1px solid #333; }
+    .facet-header { padding: 15px; display: flex; align-items: center; background: linear-gradient(90deg, #333, #111); border-bottom: 1px solid rgba(255,255,255,0.1); }
+    .facet-body { padding: 20px; color: #ccc; font-size: 0.95rem; line-height: 1.6; }
+    .facet-color-0 { border-left: 4px solid #5b6e94; }
+    .facet-color-1 { border-left: 4px solid #8a4b58; }
+    .facet-color-2 { border-left: 4px solid #947e4b; }
+
+    .ability-row { background: #161616; margin-bottom: 25px; padding: 25px; border-left: 3px solid #333; transition: 0.3s; }
+    .ability-row:hover { border-left-color: #ff4500; background: #1a1a1a; }
+</style>
+
+<!-- HEADER VIDEO -->
+<div class="hero-video-container">
+    <video class="hero-video" autoplay preload="auto" loop playsinline muted>
+        <source type="video/webm" src="https://cdn.cloudflare.steamstatic.com/apps/dota2/videos/dota_react/heroes/renders/{{ hero.short_name }}.webm">
+    </video>
+    <div class="hero-overlay-content container">
+        <div class="d-flex align-items-center">
+            <div class="me-3">
+                {% if hero.primary_attr == 'str' %} <img src="https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/icons/hero_strength.png" width="50">
+                {% elif hero.primary_attr == 'agi' %} <img src="https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/icons/hero_agility.png" width="50">
+                {% elif hero.primary_attr == 'int' %} <img src="https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/icons/hero_intelligence.png" width="50">
+                {% else %} <img src="https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/icons/hero_universal.png" width="50">
+                {% endif %}
+            </div>
+            <h1 class="display-1 fw-bold text-white text-uppercase dota-font m-0" style="letter-spacing: 2px;">{{ hero.name }}</h1>
+        </div>
+        <div class="mt-3 text-white opacity-75 text-uppercase" style="letter-spacing: 2px; font-size: 1.2rem;">
+            {{ hero.attack_type }}
+        </div>
+    </div>
+</div>
+
+<div class="container" style="margin-top: -50px; position: relative; z-index: 20;">
+
+    <!-- БЛОК СТАТИСТИКИ -->
+    <div class="stats-container rounded shadow">
+        <div class="row">
+            <!-- 1. АТРИБУТЫ -->
+            <div class="col-lg-3 border-end border-secondary pe-4">
+                <div class="roles-label mb-3">АТРИБУТЫ</div>
+                <div class="attr-row" style="color: {% if hero.primary_attr == 'str' %}#ec3d06{% elif hero.primary_attr == 'all' %}#fff{% else %}#888{% endif %};">
+                    <img src="https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/icons/hero_strength.png" width="30" class="me-2"> {{ hero.str_base }} <span class="gain-text">+{{ hero.str_gain|floatformat:1 }}</span>
+                </div>
+                <div class="attr-row" style="color: {% if hero.primary_attr == 'agi' %}#26e030{% elif hero.primary_attr == 'all' %}#fff{% else %}#888{% endif %};">
+                    <img src="https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/icons/hero_agility.png" width="30" class="me-2"> {{ hero.agi_base }} <span class="gain-text">+{{ hero.agi_gain|floatformat:1 }}</span>
+                </div>
+                <div class="attr-row" style="color: {% if hero.primary_attr == 'int' %}#00d9f6{% elif hero.primary_attr == 'all' %}#fff{% else %}#888{% endif %};">
+                    <img src="https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/icons/hero_intelligence.png" width="30" class="me-2"> {{ hero.int_base }} <span class="gain-text">+{{ hero.int_gain|floatformat:1 }}</span>
+                </div>
+            </div>
+
+            <!-- 2. РОЛИ -->
+            <div class="col-lg-3 border-end border-secondary px-4">
+                <div class="roles-label">РОЛИ</div>
+                <div class="roles-text">
+                    {% if hero.roles %} {{ hero.roles }} {% else %} <span class="text-muted">Нет данных</span> {% endif %}
+                </div>
+            </div>
+
+            <!-- 3. ПОКАЗАТЕЛИ -->
+            <div class="col-lg-6 ps-4">
+                <div class="row">
+                    <div class="col-4">
+                        <div class="stats-header">АТАКА</div>
+                        <div class="stat-row"><img src="https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/stats/icon_damage.png" class="stat-icon">{{ hero.damage_min }}-{{ hero.damage_max }}</div>
+                        <div class="stat-row"><img src="https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/stats/icon_attack_time.png" class="stat-icon">{{ hero.attack_rate }}</div>
+                        <div class="stat-row"><img src="https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/stats/icon_attack_range.png" class="stat-icon">{{ hero.attack_range }}</div>
+                        <div class="stat-row"><img src="https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/stats/icon_projectile_speed.png" class="stat-icon">{% if hero.projectile_speed == 0 %}Instant{% else %}{{ hero.projectile_speed }}{% endif %}</div>
+                    </div>
+                    <div class="col-4">
+                        <div class="stats-header">ЗАЩИТА</div>
+                        <div class="stat-row"><img src="https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/stats/icon_armor.png" class="stat-icon">{{ hero.armor|floatformat:1 }}</div>
+                        <div class="stat-row"><img src="https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/stats/icon_magic_resist.png" class="stat-icon">{{ hero.magic_resist }}%</div>
+                    </div>
+                    <div class="col-4">
+                        <div class="stats-header">МОБИЛЬНОСТЬ</div>
+                        <div class="stat-row"><img src="https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/stats/icon_movement_speed.png" class="stat-icon">{{ hero.move_speed }}</div>
+                        <div class="stat-row"><img src="https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/stats/icon_turn_rate.png" class="stat-icon">{{ hero.turn_rate|floatformat:1 }}</div>
+                        <div class="stat-row"><img src="https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/stats/icon_vision.png" class="stat-icon">{{ hero.vision_day }} / {{ hero.vision_night }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- АСПЕКТЫ -->
+    {% if hero.facets.exists %}
+    <h2 class="dota-font text-white mb-4 text-center" style="letter-spacing: 3px;">ОБ АСПЕКТАХ</h2>
+    <div class="facets-section">
+        <div class="facets-grid">
+            {% for facet in hero.facets.all %}
+            <div class="facet-card facet-color-{{ forloop.counter0 }}">
+                <div class="facet-header">
+                    <img src="{{ facet.icon_url }}" class="facet-icon" onerror="this.style.opacity='0.3'">
+                    <h4 class="text-uppercase fw-bold text-white m-0">{{ facet.name }}</h4>
+                </div>
+                <div class="facet-body">
+                    {{ facet.description|safe }}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+   <!-- СПОСОБНОСТИ -->
+    <h2 class="dota-font text-white mb-5 text-center" style="letter-spacing: 3px;">СПОСОБНОСТИ</h2>
+
+    <!-- Сортируем: сначала Врожденные (True), потом остальные -->
+    {% for ability in hero.abilities.all|dictsortreversed:"is_innate" %}
+    <div class="ability-row rounded">
+        <div class="row align-items-start">
+            <div class="col-md-2 text-center">
+
+                <!-- ИСПРАВЛЕНИЕ: Если врожденная, ставим спец. иконку, иначе обычную -->
+                {% if ability.is_innate %}
+                    <img src="https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/icons/innate_icon.png"
+                         class="ability-img-lg mb-2 rounded"
+                         style="width: 80px; height: 80px; padding: 10px; background: rgba(0,0,0,0.3); border: 1px solid #444;">
+                {% else %}
+                    <img src="{{ ability.image_url }}"
+                         class="ability-img-lg mb-2 rounded"
+                         onerror="this.src='https://cdn.stratz.com/images/dota2/abilities/generic_hidden.png'">
+                {% endif %}
+
+            </div>
+            <div class="col-md-10">
+                <h3 class="text-uppercase fw-bold text-white d-flex align-items-center">
+
+                    <!-- Бейдж INNATE -->
+                    {% if ability.is_innate %}
+                        <span class="badge bg-secondary me-3" style="font-size: 0.5em; letter-spacing: 1px;">INNATE</span>
+                    {% endif %}
+
+                    {{ ability.name }}
+
+                    {% if ability.is_ultimate %}
+                        <span class="badge bg-danger ms-3" style="font-size: 0.5em;">ULTIMATE</span>
+                    {% endif %}
+                </h3>
+                <p class="text-light opacity-75 mt-2" style="font-size: 1.05rem;">{{ ability.description|striptags }}</p>
+
+                <div class="mana-cd-row d-flex gap-4">
+                    {% if ability.mana_cost %}
+                    <div class="d-flex align-items-center">
+                        <span style="width: 14px; height: 14px; background: linear-gradient(to bottom, #0099ff, #0044aa); display: inline-block; margin-right: 8px; border-radius: 2px;"></span>
+                        <span style="color: #66ccff;">{{ ability.mana_cost }}</span>
+                    </div>
+                    {% endif %}
+                    {% if ability.cooldown %}
+                    <div class="d-flex align-items-center">
+                        <img src="https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/icons/cooldown.png" width="16" class="me-2">
+                        <span class="text-white">{{ ability.cooldown }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+                {% if ability.lore %} <div class="lore-text">{{ ability.lore }}</div> {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+
+    <!-- ДЕРЕВО ТАЛАНТОВ -->
+    <h2 class="dota-font text-white mb-4 text-center mt-5" style="letter-spacing: 3px;">ДЕРЕВО ТАЛАНТОВ</h2>
+    <div class="talent-tree">
+        <div class="talent-row">
+            <div class="talent-desc talent-left">{{ hero.talent_25_left }}</div>
+            <div class="talent-level-circle">25</div>
+            <div class="talent-desc talent-right">{{ hero.talent_25_right }}</div>
+        </div>
+        <div class="talent-row">
+            <div class="talent-desc talent-left">{{ hero.talent_20_left }}</div>
+            <div class="talent-level-circle">20</div>
+            <div class="talent-desc talent-right">{{ hero.talent_20_right }}</div>
+        </div>
+        <div class="talent-row">
+            <div class="talent-desc talent-left">{{ hero.talent_15_left }}</div>
+            <div class="talent-level-circle">15</div>
+            <div class="talent-desc talent-right">{{ hero.talent_15_right }}</div>
+        </div>
+        <div class="talent-row">
+            <div class="talent-desc talent-left">{{ hero.talent_10_left }}</div>
+            <div class="talent-level-circle">10</div>
+            <div class="talent-desc talent-right">{{ hero.talent_10_right }}</div>
+        </div>
+    </div>
+
+    <div style="height: 100px;"></div>
+</div>
+{% endblock %}

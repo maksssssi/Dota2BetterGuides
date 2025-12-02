@@ -1,0 +1,157 @@
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Reaver:wght@400;700&family=Roboto:wght@300;400;700&display=swap');
+
+/* --- ОСНОВНЫЕ СТИЛИ --- */
+body {
+    background-color: #000000;
+    /* Текстура фона как в Доте */
+    background-image: url('https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/backgrounds/grey_painterly_wide.png');
+    background-size: cover;
+    background-attachment: fixed;
+    background-position: center top;
+    color: #f0f0f0;
+    font-family: 'Roboto', sans-serif;
+}
+
+h1, h2, h3, .dota-font {
+    font-family: 'Cinzel', serif; /* Или Reaver, если подключится */
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    text-shadow: 0px 2px 10px rgba(0, 0, 0, 0.8);
+}
+
+/* --- СЕТКА ГЕРОЕВ (ГЛАВНАЯ ФИШКА) --- */
+.hero-link {
+    display: block;
+    overflow: hidden; /* Чтобы картинка не вылезала при увеличении */
+    box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+    transition: box-shadow 0.3s ease;
+    position: relative;
+    background: #111;
+}
+
+.hero-portrait {
+    width: 100%;
+    height: auto;
+    transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94); /* Плавное увеличение */
+    filter: brightness(0.9);
+}
+
+/* Эффект при наведении */
+.hero-link:hover .hero-portrait {
+    transform: scale(1.15); /* Увеличиваем на 15% */
+    filter: brightness(1.1); /* Делаем чуть ярче */
+}
+
+.hero-link:hover {
+    box-shadow: 0 0 20px rgba(255, 100, 0, 0.6); /* Оранжевое свечение */
+    z-index: 10;
+}
+
+.hero-name-overlay {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    padding: 5px;
+    background: linear-gradient(to top, rgba(0,0,0,0.9), transparent);
+    color: white;
+    font-size: 0.8rem;
+    font-weight: bold;
+    text-align: center;
+    opacity: 0;
+    transition: opacity 0.3s;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.hero-link:hover .hero-name-overlay {
+    opacity: 1; /* Показываем имя только при наведении (как в игре) */
+}
+
+
+/* --- ДЕТАЛЬНАЯ СТРАНИЦА ГЕРОЯ --- */
+
+/* Баннер героя */
+.hero-banner {
+    position: relative;
+    height: 500px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    margin-bottom: 40px;
+    border-bottom: 2px solid #333;
+}
+
+.hero-banner-bg {
+    position: absolute;
+    top: -50%;
+    left: 0;
+    width: 100%;
+    height: 200%;
+    background-size: cover;
+    background-position: center;
+    filter: blur(20px) brightness(0.4); /* Размытый фон */
+    z-index: 0;
+}
+
+.hero-banner-content {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 40px;
+}
+
+.hero-model-img {
+    height: 450px;
+    filter: drop-shadow(0 0 30px rgba(0,0,0,0.8));
+    animation: fadeInLeft 1s ease-out;
+}
+
+.hero-info {
+    text-align: left;
+    animation: fadeInRight 1s ease-out;
+}
+
+.hero-title {
+    font-size: 4rem;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+}
+
+.hero-attr-icon {
+    width: 40px;
+    margin-right: 10px;
+}
+
+/* Способности */
+.ability-card {
+    background: linear-gradient(135deg, #1c1c1c 0%, #101010 100%);
+    border: 1px solid #333;
+    padding: 20px;
+    height: 100%;
+    transition: 0.3s;
+}
+.ability-card:hover {
+    border-color: #555;
+    background: linear-gradient(135deg, #252525 0%, #151515 100%);
+}
+.ability-icon-lg {
+    width: 80px;
+    height: 80px;
+    box-shadow: 0 0 15px rgba(0,0,0,0.8);
+    margin-bottom: 15px;
+    border: 1px solid #444;
+}
+
+@keyframes fadeInLeft {
+    from { opacity: 0; transform: translateX(-50px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+@keyframes fadeInRight {
+    from { opacity: 0; transform: translateX(50px); }
+    to { opacity: 1; transform: translateX(0); }
+}

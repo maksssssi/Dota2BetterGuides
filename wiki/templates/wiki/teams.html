@@ -1,0 +1,24 @@
+{% extends 'wiki/base.html' %}
+{% block content %}
+<h1>ТОП КОМАНДЫ</h1>
+<table class="table table-dark table-hover mt-3">
+    <thead>
+        <tr>
+            <th>Лого</th>
+            <th>Название</th>
+            <th>Тэг</th>
+            <th>Побед (Win Count)</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for team in teams %}
+        <tr>
+            <td><img src="{{ team.logo_url }}" width="50"></td>
+            <td class="align-middle fw-bold">{{ team.name }}</td>
+            <td class="align-middle text-muted">{{ team.tag }}</td>
+            <td class="align-middle text-success">{{ team.win_count }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
